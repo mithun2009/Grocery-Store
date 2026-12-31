@@ -3,6 +3,8 @@ import { BrowserRouter, Routes, Route, Link, useParams } from 'react-router-dom'
 import { ProductCard } from './components/ProductCard';
 import { SlotSelector } from './components/SlotSelector';
 import { CartSummary } from './components/CartSummary';
+import { OrderReceipt } from './components/OrderReceipt';
+import { DeliveryBanner } from './components/DeliveryBanner';
 
 const INITIAL_PRODUCTS = [
   { id: 1, name: 'Fresh Tomatoes', category: 'Vegetables', price: 40, unit: '1 kg', inStock: true },
@@ -71,6 +73,10 @@ export default function App() {
   });
 
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const cartSubtotal = cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+
+  const selectedSlotObj = DELIVERY_SLOTS.find((s) => s.id === selectedSlotId);
+  const slotLabel = selectedSlotObj ? `${selectedSlotObj.date} (${selectedSlotObj.timeWindow})` : '';
 
   return (
     <BrowserRouter>
@@ -120,6 +126,7 @@ export default function App() {
             path="/checkout"
             element={
               <div style={{ marginTop: '20px', display: 'grid', gap: '20px' }}>
+                <DeliveryBanner subtotal={cartSubtotal} />
                 <CartSummary items={cart} onUpdateQty={handleUpdateQty} onRemoveItem={handleRemoveItem} />
                 <SlotSelector slots={DELIVERY_SLOTS} selectedSlotId={selectedSlotId} onSelectSlot={setSelectedSlotId} />
                 <button
@@ -129,11 +136,7 @@ export default function App() {
                 >
                   Confirm Scheduled Delivery
                 </button>
-                {orderConfirmed && (
-                  <p style={{ color: '#2e7d32', fontWeight: 'bold' }}>
-                    Order scheduled! Your groceries will arrive in your selected time slot.
-                  </p>
-                )}
+                {orderConfirmed && <OrderReceipt items={cart} slotDetails={slotLabel} />}
               </div>
             }
           />
